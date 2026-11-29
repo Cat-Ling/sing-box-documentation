@@ -1,7 +1,7 @@
 # Sing-Box Configuration Documentation
 
 > **This documentation was generated automatically**
-> Generated on: 2026-11-27 06:47:41 UTC
+> Generated on: 2026-11-29 05:41:37 UTC
 > Source: https://sing-box.sagernet.org
 
 ---
@@ -225,6 +225,14 @@ with this application without prior consent.
 **Source URL**: <https://sing-box.sagernet.org/changelog/>
 
 # Change Log
+
+#### 1.15.0-alpha.15
+
+- Fixes and improvements
+
+#### 1.14.6
+
+- Fixes and improvements
 
 #### 1.15.0-alpha.14
 
