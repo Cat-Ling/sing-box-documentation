@@ -1,7 +1,7 @@
 # Sing-Box Configuration Documentation
 
 > **This documentation was generated automatically**
-> Generated on: 2026-11-29 05:41:37 UTC
+> Generated on: 2026-12-01 14:20:30 UTC
 > Source: https://sing-box.sagernet.org
 
 ---
@@ -225,6 +225,14 @@ with this application without prior consent.
 **Source URL**: <https://sing-box.sagernet.org/changelog/>
 
 # Change Log
+
+#### 1.15.0-alpha.16
+
+- Fixes and improvements
+
+#### 1.14.7
+
+- Fixes and improvements
 
 #### 1.15.0-alpha.15
 
@@ -13648,9 +13656,7 @@ See QUIC Fields for details.
 
 Changes in sing-box 1.15.0
 
-auto_redirect_tproxy_mark
- multi_queue
- route_address_set
+multi_queue
  stack
 
 Changes in sing-box 1.14.0
@@ -13737,10 +13743,9 @@ Only supported on Linux, Windows and macOS.
   "iproute2_table_index": 2022,
   "iproute2_rule_index": 9000,
   "auto_redirect": true,
-  "auto_redirect_input_mark": "0x04000000",
-  "auto_redirect_output_mark": "0x08000000",
-  "auto_redirect_reset_mark": "0x10000000",
-  "auto_redirect_tproxy_mark": "0x0c000000",
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
   "auto_redirect_nfqueue": 100,
   "auto_redirect_iproute2_fallback_rule_index": 32768,
   "exclude_mptcp": false,
@@ -13905,13 +13910,16 @@ How DNS is handled on the TUN interface.
 
 `hijack``auto_route``disabled`hijack adds the following on top of native:
 
-`hijack``native`On Linux: DNS sent to addresses on the host's own interfaces (such as
-127.0.0.53 or the host's LAN-side IP) is not hijacked.
+`hijack``native`On Linux: DNS sent by the host itself to addresses on its own interfaces
+(such as 127.0.0.53 or the host's LAN-side IP) is not hijacked.
 
 `127.0.0.53`- Without auto_redirect, port 53 traffic to directly-attached subnets is
-  also routed through the TUN.
+  also routed through the TUN. DNS sent by other devices to addresses on the
+  host's interfaces (such as LAN clients using the gateway's LAN-side IP as
+  their DNS server) is not hijacked.
 - With auto_redirect, port 53 traffic is redirected to
-  dns_address.
+  dns_address, including DNS sent by other devices to
+  addresses on the host's interfaces.
 
 `auto_redirect``auto_redirect``dns_address`On Windows with strict_route: port 53 traffic going
 through interfaces other than the TUN is blocked.
@@ -14000,33 +14008,25 @@ Since sing-box 1.10.0
 
 Connection input mark used by auto_redirect.
 
-`auto_redirect`0x04000000 is used by default.
+`auto_redirect`0x2023 is used by default (0x400000 on Android).
 
-`0x04000000`#### auto_redirect_output_mark
+`0x2023``0x400000`#### auto_redirect_output_mark
 
 Since sing-box 1.10.0
 
 Connection output mark used by auto_redirect.
 
-`auto_redirect`0x08000000 is used by default.
+`auto_redirect`0x2024 is used by default (0x200000 on Android).
 
-`0x08000000`#### auto_redirect_reset_mark
+`0x2024``0x200000`#### auto_redirect_reset_mark
 
 Since sing-box 1.13.0
 
 Connection reset mark used by auto_redirect pre-matching.
 
-`auto_redirect`0x10000000 is used by default.
+`auto_redirect`0x2025 is used by default (0x600000 on Android).
 
-`0x10000000`#### auto_redirect_tproxy_mark
-
-Since sing-box 1.15.0
-
-Connection TPROXY mark used by the auto_redirect iptables backend for IPv6 TCP.
-
-`auto_redirect`0x0c000000 is used by default.
-
-`0x0c000000`#### auto_redirect_nfqueue
+`0x2025``0x600000`#### auto_redirect_nfqueue
 
 Since sing-box 1.13.0
 
@@ -14146,10 +14146,10 @@ use route_exclude_address instead.
 
 Only supported on Linux and requires auto_route and auto_redirect enabled.
 
-`auto_route``auto_redirect`Match the destination IP CIDR rules in the specified rule-sets and route_address during pre-matching.
+`auto_route``auto_redirect`Match the destination IP CIDR rules in the specified rule-sets during pre-matching.
 Unmatched traffic will bypass the sing-box routes.
 
-`route_address`Conflict with route.default_mark and [dialOptions].routing_mark.
+Conflict with route.default_mark and [dialOptions].routing_mark.
 
 `route.default_mark``[dialOptions].routing_mark`Since sing-box 1.11.0
 
@@ -14198,10 +14198,10 @@ See Migration.
 Since 1.15.0, sing-tun uses its own TCP/IP stack, with substantial improvements over all previous
 implementations in peak performance, energy efficiency, and memory usage.
 
-The gvisor and mixed stacks require the with_gvisor build tag,
-which is no longer included by default.
+The with_gvisor build tag is no longer included by default;
+configuring gvisor or mixed without it triggers a deprecation warning and falls back to sing-tun's own TCP/IP stack.
 
-`gvisor``mixed``with_gvisor`Changes in sing-box 1.8.0
+`with_gvisor``gvisor``mixed`Changes in sing-box 1.8.0
 
 The legacy LWIP stack has been deprecated and removed.
 
@@ -17922,8 +17922,6 @@ tls_fragment
 }
 
 ```
-
-You can ignore the JSON Array [] tag when the content is only one item
 
 route inherits the classic rule behavior of routing connection to the specified outbound.
 
@@ -22634,10 +22632,17 @@ Uses Windows WLAN API.
 implementations in peak performance, energy efficiency, and memory usage.
 Remove the stack option to use it, see Migration.
 
-`stack`The gvisor and mixed stacks require the with_gvisor build tag,
-which is no longer included by default.
+`stack`The with_gvisor build tag is no longer included by default;
+configuring gvisor or mixed without it triggers a deprecation warning and falls back to sing-tun's own TCP/IP stack.
 
-`gvisor``mixed``with_gvisor`## 1.14.0
+`with_gvisor``gvisor``mixed`#### Numeric fallback_delay in route rule actions
+
+`fallback_delay`Numeric fallback_delay in route rule actions is deprecated,
+use a duration string (such as "300ms") instead.
+
+`fallback_delay``"300ms"`Old format will be removed in sing-box 1.17.0.
+
+## 1.14.0
 
 #### Legacy download_detour remote rule-set option
 
@@ -24263,10 +24268,10 @@ Remove the stack option to use it.
 
 `stack`The stack option is deprecated in sing-box 1.15.0 and will be removed in sing-box 1.17.0.
 
-`stack`The gvisor and mixed stacks require the with_gvisor build tag,
-which is no longer included by default, so configurations using them must be migrated to run on official builds.
+`stack`The with_gvisor build tag is no longer included by default;
+configuring gvisor or mixed without it triggers a deprecation warning and falls back to sing-tun's own TCP/IP stack.
 
-`gvisor``mixed``with_gvisor````
+`with_gvisor``gvisor``mixed````
 {
   "inbounds": [
     {
