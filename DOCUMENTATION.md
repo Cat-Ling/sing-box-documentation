@@ -1,7 +1,7 @@
 # Sing-Box Configuration Documentation
 
 > **This documentation was generated automatically**
-> Generated on: 2026-12-01 14:20:30 UTC
+> Generated on: 2026-12-03 23:49:20 UTC
 > Source: https://sing-box.sagernet.org
 
 ---
