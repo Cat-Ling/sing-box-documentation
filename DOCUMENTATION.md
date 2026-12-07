@@ -1,7 +1,7 @@
 # Sing-Box Configuration Documentation
 
 > **This documentation was generated automatically**
-> Generated on: 2026-12-05 06:03:51 UTC
+> Generated on: 2026-12-07 06:18:20 UTC
 > Source: https://sing-box.sagernet.org
 
 ---
@@ -225,6 +225,15 @@ with this application without prior consent.
 **Source URL**: <https://sing-box.sagernet.org/changelog/>
 
 # Change Log
+
+#### 1.15.0-alpha.17
+
+- Update tailscale to v1.106.3
+- Fixes and improvements
+
+#### 1.14.8
+
+- Fixes and improvements
 
 #### 1.15.0-alpha.16
 
@@ -5872,16 +5881,12 @@ SFA provides an unprivileged TUN implementation through Android VpnService.
 | TUN inbound option | Available | Note | 
 | --- | --- | --- |
 | interface_name |  | Managed by Android | 
-| inet4_address |  | / | 
-| inet6_address |  | / | 
+| address |  | / | 
 | mtu |  | / | 
-| gso |  | No permission | 
 | auto_route |  | / | 
 | strict_route |  | Not implemented | 
-| inet4_route_address |  | / | 
-| inet6_route_address |  | / | 
-| inet4_route_exclude_address |  | / | 
-| inet6_route_exclude_address |  | / | 
+| route_address |  | / | 
+| route_exclude_address |  | / | 
 | stack |  | / | 
 | include_interface |  | No permission | 
 | exclude_interface |  | No permission | 
@@ -5892,7 +5897,7 @@ SFA provides an unprivileged TUN implementation through Android VpnService.
 | exclude_package |  | / | 
 | platform |  | / | 
 
-`interface_name``inet4_address``inet6_address``mtu``gso``auto_route``strict_route``inet4_route_address``inet6_route_address``inet4_route_exclude_address``inet6_route_exclude_address``stack``include_interface``exclude_interface``include_uid``exclude_uid``include_android_user``include_package``exclude_package``platform`| Route/DNS rule option | Available | Note | 
+`interface_name``address``mtu``auto_route``strict_route``route_address``route_exclude_address``stack``include_interface``exclude_interface``include_uid``exclude_uid``include_android_user``include_package``exclude_package``platform`| Route/DNS rule option | Available | Note | 
 | --- | --- | --- |
 | process_name |  | No permission | 
 | process_path |  | No permission | 
@@ -5904,7 +5909,17 @@ SFA provides an unprivileged TUN implementation through Android VpnService.
 | wifi_ssid |  | Fine location permission required | 
 | wifi_bssid |  | Fine location permission required | 
 
-`process_name``process_path``process_path_regex``package_name``package_name_regex``user``package_name``user_id``package_name``wifi_ssid``wifi_bssid`### Override
+`process_name``process_path``process_path_regex``package_name``package_name_regex``user``package_name``user_id``package_name``wifi_ssid``wifi_bssid`Google Play version
+
+Google Play does not allow SFA to use the QUERY_ALL_PACKAGES permission,
+so the Google Play version requires Shizuku, Root or Xposed to use per-app proxy and package_name rules.
+
+`QUERY_ALL_PACKAGES``package_name`System DNS
+
+Android standard system DNS queries are sent by netd on behalf of apps,
+so the originating app is not visible to DNS rules; configure package_name in route.rules instead.
+
+`netd``package_name``route.rules`### Override
 
 Overrides profile configuration items with platform-specific values.
 
@@ -5917,12 +5932,18 @@ override the include_package and exclude_package configuration items.
 experience to bypass apps that do not require a proxy. Specifically, by scanning China application or SDK
 characteristics through dex class path and other means, there will be almost no missed reports.
 
-### Chore
+Lockdown
+
+Per-app proxy cannot be used together with the system Always-on VPN and Block connections without VPN (Lockdown),
+since Android blocks the network access of apps excluded from the VPN.
+Instead, bypass apps with package_name in route.rules and route them to a direct outbound.
+
+`package_name``route.rules``direct`### Chore
 
 - The working directory is located at /sdcard/Android/data/io.nekohasekai.sfa/files (External files directory)
-- Crash logs is located in $working_directory/stderr.log
+- Crash logs are archived under $working_directory/crash_reports
 
-`/sdcard/Android/data/io.nekohasekai.sfa/files``$working_directory/stderr.log`
+`/sdcard/Android/data/io.nekohasekai.sfa/files``$working_directory/crash_reports`
 ---
 
 ## sing-box for Apple platforms
