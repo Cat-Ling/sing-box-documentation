@@ -1,7 +1,7 @@
 # Sing-Box Configuration Documentation
 
 > **This documentation was generated automatically**
-> Generated on: 2026-12-09 09:43:46 UTC
+> Generated on: 2026-12-11 13:45:15 UTC
 > Source: https://sing-box.sagernet.org
 
 ---
@@ -226,7 +226,22 @@ with this application without prior consent.
 
 # Change Log
 
-#### 1.15.0-alpha.17
+#### 1.15.0-alpha.18
+
+- Add reauthentication support for Tailscale endpoint 1
+- Fixes and improvements
+
+1:
+
+You can now reauthenticate a Tailscale endpoint without logging out
+through the graphical clients, the Dashboard, or sing-box api tailscale reauthenticate.
+
+`sing-box api tailscale reauthenticate`#### 1.14.9
+
+- iOS/tvOS: Reject tun.loopback_address in App Store builds
+- Fixes and improvements
+
+`tun.loopback_address`#### 1.15.0-alpha.17
 
 - Update tailscale to v1.106.3
 - Fixes and improvements
@@ -17167,9 +17182,11 @@ Takes no effect if outbound.routing_mark is set.
 
 Only supported on Linux, Windows, and macOS.
 
-Enable process search for logging when no process_name, process_path, package_name, user or user_id rules exist.
+Enable process path search for logging.
 
-`process_name``process_path``package_name``user``user_id`#### find_neighbor
+Process path search is enabled automatically when process_name, process_path or process_path_regex rules exist.
+
+`process_name``process_path``process_path_regex`#### find_neighbor
 
 Since sing-box 1.14.0
 
